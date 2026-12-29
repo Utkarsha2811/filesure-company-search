@@ -180,7 +180,7 @@ describe('searchEngine — exact, previous-name, CIN, fuzzy & edge cases', () =>
 
     const symbols = runCompanySearch(index, '@@@###$$$', INITIAL_FILTERS);
     expect(symbols.results).toHaveLength(0);
-    expect(symbols.suggestions.length).toBeGreaterThan(0);
+    expect(symbols.suggestions).toHaveLength(0);
 
     const partialBad = runCompanySearch(index, 'manthan zzzxxx', INITIAL_FILTERS);
     expect(partialBad.results).toHaveLength(0);
@@ -188,6 +188,46 @@ describe('searchEngine — exact, previous-name, CIN, fuzzy & edge cases', () =>
 
     const legalOnly = runCompanySearch(index, 'pvt ltd', INITIAL_FILTERS);
     expect(legalOnly.results.length).toBe(506);
+  });
+
+  it('shows no unrelated "Did you mean" suggestions for very short or unrelated queries', () => {
+    for (const query of ['x', 'xx', 'qz', 'jk', 'xxxx', 'qqqqq', 'google', 'zzzzxxxyyy']) {
+      const res = runCompanySearch(index, query, INITIAL_FILTERS);
+      expect(res.results).toHaveLength(0);
+      expect(res.suggestions).toHaveLength(0);
+    }
+  });
+
+  it('returns relevant, similarity-ranked suggestions for close near-miss queries', () => {
+    const manthanMiss = runCompanySearch(index, 'manthannnn', INITIAL_FILTERS);
+    expect(manthanMiss.results).toHaveLength(0);
+    expect(manthanMiss.suggestions.map((s) => s.text)).toContain('Manthan');
+    expect(manthanMiss.suggestions[0].text).toBe('Manthan');
+
+    const vasundhraMiss = runCompanySearch(index, 'vasundhraxyz', INITIAL_FILTERS);
+    expect(vasundhraMiss.results).toHaveLength(0);
+    expect(vasundhraMiss.suggestions[0].text).toBe('Vasundhra');
+
+    const bluepeakMiss = runCompanySearch(index, 'bluepeekxx', INITIAL_FILTERS);
+    expect(bluepeakMiss.results).toHaveLength(0);
+    expect(bluepeakMiss.suggestions[0].text).toBe('Bluepeak');
+
+    const udayanMiss = runCompanySearch(index, 'udaynnzz', INITIAL_FILTERS);
+    expect(udayanMiss.results).toHaveLength(0);
+    expect(udayanMiss.suggestions[0].text).toBe('Udayan');
+
+    // Multi-word: unrelated second word should suggest only the real first word
+    const partialUnrelated = runCompanySearch(index, 'manthan xxxx', INITIAL_FILTERS);
+    expect(partialUnrelated.results).toHaveLength(0);
+    expect(partialUnrelated.suggestions.map((s) => s.text)).toEqual(['Manthan']);
+
+    // Multi-word: close second word typo should suggest shorter word + corrected phrase
+    const partialClose = runCompanySearch(index, 'manthan logistixxx', INITIAL_FILTERS);
+    expect(partialClose.results).toHaveLength(0);
+    expect(partialClose.suggestions.map((s) => s.text)).toEqual([
+      'Manthan',
+      'Manthan Logistics',
+    ]);
   });
 
   it('splits highlight segments safely without dropping characters', () => {

@@ -76,6 +76,8 @@ export function EmptyState({
 
   // Case 2: Zero matches anywhere in the dataset.
   const displayQuery = query.length > 60 ? `${query.slice(0, 60)}…` : query;
+  const trimmedLength = query.trim().length;
+  const isVeryShortQuery = trimmedLength > 0 && trimmedLength < 3;
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center shadow-2xs">
@@ -86,7 +88,9 @@ export function EmptyState({
         No companies found for &ldquo;{displayQuery}&rdquo;
       </h2>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-        We checked current names, previous names, registration numbers, and close spelling matches.
+        {isVeryShortQuery
+          ? 'Please enter at least 3 characters of a company name, previous name, or CIN to get accurate matches and suggestions.'
+          : 'We checked current names, previous names, registration numbers, and close spelling matches.'}
       </p>
 
       {suggestions.length > 0 && (

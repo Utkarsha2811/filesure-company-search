@@ -462,16 +462,59 @@ function scoreCompany(
   return null;
 }
 
-/** Generate helpful "Did you mean?" suggestions from real dataset tokens when nothing matches. */
+const MIN_SUGGESTION_TOKEN_LENGTH = 3;
+const MIN_SUGGESTION_SIMILARITY = 0.55;
+const MAX_SUGGESTION_DISTANCE = 3;
+
+interface SuggestionCandidate {
+  text: string;
+  dist: number;
+  similarity: number;
+}
+
+/**
+ * Compute genuinely relevant suggestions ranked by normalized Damerau-Levenshtein similarity.
+ * Never returns unrelated words or hardcoded fallback examples.
+ */
+function rankVocabCandidates(
+  token: string,
+  vocab: Map<string, string>,
+  limit: number,
+): SuggestionCandidate[] {
+  if (token.length < MIN_SUGGESTION_TOKEN_LENGTH) return [];
+
+  const scored: SuggestionCandidate[] = [];
+  for (const [lower, display] of vocab.entries()) {
+    if (lower === token) continue;
+    const maxLen = Math.max(token.length, lower.length);
+    const dist = damerauLevenshtein(token, lower, MAX_SUGGESTION_DISTANCE);
+    if (dist > MAX_SUGGESTION_DISTANCE) continue;
+
+    const similarity = 1 - dist / maxLen;
+    if (similarity < MIN_SUGGESTION_SIMILARITY) continue;
+
+    scored.push({ text: display, dist, similarity });
+  }
+
+  scored.sort(
+    (a, b) =>
+      b.similarity - a.similarity ||
+      a.dist - b.dist ||
+      a.text.localeCompare(b.text),
+  );
+
+  return scored.slice(0, limit);
+}
+
+/** Generate helpful, genuinely relevant "Did you mean?" suggestions from real dataset tokens. */
 function buildSuggestions(index: IndexedCompany[], queryCore: string): DidYouMeanSuggestion[] {
   const tokens = queryCore.split(' ').filter(Boolean);
   const firstToken = tokens[0] ?? '';
-  if (firstToken.length < 3) {
-    return [
-      { text: 'Manthan Logistics', reason: 'Example with near-twin records' },
-      { text: 'Everline Foods Pvt Ltd', reason: 'Example previous-name search' },
-      { text: 'U16488TG1997PTC100685', reason: 'Example exact CIN lookup' },
-    ];
+
+  // For very short (1-2 char) or empty/symbol-only queries, return no suggestions
+  // so EmptyState shows clear search guidance instead of unrelated companies.
+  if (firstToken.length < MIN_SUGGESTION_TOKEN_LENGTH) {
+    return [];
   }
 
   const vocab = new Map<string, string>();
@@ -484,45 +527,38 @@ function buildSuggestions(index: IndexedCompany[], queryCore: string): DidYouMea
       const word = company.nameCoreTokens[1];
       if (!vocab.has(word)) vocab.set(word, company.name.split(' ')[1]);
     }
+    if (company.oldName && company.oldNameCoreTokens[0]) {
+      const word = company.oldNameCoreTokens[0];
+      if (!vocab.has(word)) vocab.set(word, company.oldName.split(' ')[0]);
+    }
+    if (company.oldName && company.oldNameCoreTokens[1]) {
+      const word = company.oldNameCoreTokens[1];
+      if (!vocab.has(word)) vocab.set(word, company.oldName.split(' ')[1]);
+    }
   }
 
-  // If the first word itself is an exact brand/sector match in the dataset,
-  // suggest trying that shorter query when extra words caused zero hits.
+  // If the first word is an exact real term in the dataset, suggest the shorter term
+  // plus any genuinely close match for the second word (never unrelated terms).
   if (tokens.length > 1 && vocab.has(firstToken)) {
     const exactWord = vocab.get(firstToken)!;
     const suggestions: DidYouMeanSuggestion[] = [
       { text: exactWord, reason: 'Try searching a shorter company name' },
     ];
     const secondToken = tokens[1];
-    if (secondToken && secondToken.length >= 3) {
-      const secondBest = Array.from(vocab.entries())
-        .filter(([lower]) => lower !== secondToken)
-        .map(([lower, display]) => ({ display, dist: damerauLevenshtein(secondToken, lower, 3) }))
-        .filter((x) => x.dist <= 3)
-        .sort((a, b) => a.dist - b.dist || a.display.localeCompare(b.display))
-        .slice(0, 2);
-      for (const item of secondBest) {
+    if (secondToken && secondToken.length >= MIN_SUGGESTION_TOKEN_LENGTH) {
+      for (const item of rankVocabCandidates(secondToken, vocab, 2)) {
         suggestions.push({
-          text: `${exactWord} ${item.display}`,
-          reason: 'Closest matching term in dataset',
+          text: `${exactWord} ${item.text}`,
+          reason: `Similar to "${secondToken}" (${Math.round(item.similarity * 100)}% match)`,
         });
       }
     }
     return suggestions;
   }
 
-  const scored: Array<{ text: string; dist: number }> = [];
-  for (const [lower, display] of vocab.entries()) {
-    const dist = damerauLevenshtein(firstToken, lower, 4);
-    if (dist <= 4 && lower !== firstToken) {
-      scored.push({ text: display, dist });
-    }
-  }
-
-  scored.sort((a, b) => a.dist - b.dist || a.text.localeCompare(b.text));
-  return scored.slice(0, 3).map((item) => ({
+  return rankVocabCandidates(firstToken, vocab, 3).map((item) => ({
     text: item.text,
-    reason: 'Closest company name term in dataset',
+    reason: `Similar to "${firstToken}" (${Math.round(item.similarity * 100)}% match)`,
   }));
 }
 

@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
 const REAL_CSV = readFileSync(resolve(process.cwd(), 'public/data/companies.csv'), 'utf-8');
 
 afterEach(() => {
+  cleanup();
   vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
@@ -42,6 +43,39 @@ describe('App integration', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Clear filters to view 1/i }));
     expect(await screen.findByText('Manthan Logistics Private Limited')).toBeInTheDocument();
+  });
+
+  it('shows short-query guidance without unrelated suggestions for "x"', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(REAL_CSV, { status: 200, headers: { 'Content-Type': 'text/csv' } }),
+    );
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText('1–25')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'x' } });
+    expect(await screen.findByText(/No companies found for “x”/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Please enter at least 3 characters/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Did you mean:/i)).not.toBeInTheDocument();
+  });
+
+  it('shows relevant "Did you mean" suggestion for close near-miss queries', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(REAL_CSV, { status: 200, headers: { 'Content-Type': 'text/csv' } }),
+    );
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText('1–25')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'manthannnn' } });
+    expect(await screen.findByText(/Did you mean:/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Manthan' })).toBeInTheDocument();
   });
 
   it('shows a friendly error state with working Retry when CSV loading fails', async () => {
