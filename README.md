@@ -4,7 +4,8 @@ A fast, client-side Indian company search application built over FileSure's offi
 
 > **Disclaimer:** This is a take-home engineering submission using the fictional CSV dataset provided by FileSure. It is **not** an official production FileSure service.
 
-**Live URL:** _Add your deployed Vercel/Netlify URL here after deploying_
+**Live URL:** https://filesure-company-search-tau.vercel.app  
+**GitHub Repository:** https://github.com/Utkarsha2811/filesure-company-search
 
 ---
 
