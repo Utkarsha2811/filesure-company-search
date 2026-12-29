@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | **Live page** | ✅ Ready & verified | https://filesure-company-search-tau.vercel.app |
 | 2 | **GitHub repository** | ✅ Public & verified | https://github.com/Utkarsha2811/filesure-company-search |
-| 3 | **Your AI chats** (share links, up to 10) + `.md` files in `ai-chats/` | ⚠️ Manual export needed | `[ADD_YOUR_GENUINE_AI_CHAT_SHARE_LINKS_HERE]` |
+| 3 | **Your AI chats** (`.md` exports in `ai-chats/` + share links up to 10) | ⚠️ Main Antigravity export added; external share links manual | Exported: `ai-chats/01-antigravity-main-development.md` *(local Antigravity has no web share link; add ChatGPT/Claude share links manually if used)* |
 | 4 | **Video** (5–10 min, screen + face + voice) | ⚠️ Record & upload | `[ADD_YOUR_PUBLIC_VIDEO_URL_HERE]` |
 
 ---
@@ -39,9 +39,9 @@
 
 ## 3. Remaining Manual Tasks Before Pressing Send
 
-- [ ] Export your **unedited** AI conversation Markdown (`.md`) file(s) — showing your own full prompts — into `ai-chats/`, commit, and push to `main`.
-- [ ] Double-check the exported `.md` file(s) contain **no private magic link, API key, or password**.
-- [ ] Gather public AI share links (if your tool supports them) for the submission form.
+- [x] Export the genuine main **Antigravity (Gemini)** development conversation verbatim into `ai-chats/01-antigravity-main-development.md` and index it in `ai-chats/README.md`.
+- [ ] If you used **any other AI tool** (ChatGPT, Claude.ai, Cursor, etc.), export those unedited `.md` files into `ai-chats/` and collect their public **Share** links (up to 10) for the submission form.
+- [ ] Review `ai-chats/01-antigravity-main-development.md` once yourself before submitting (if anything personal appears, handle it before submitting; remember local Antigravity desktop chats do not generate public share links).
 - [ ] Record your natural, unscripted **5–10 min video** (screen + face + voice) using [video-preparation/README.md](video-preparation/README.md).
 - [ ] Upload the video (Loom / YouTube Unlisted / Google Drive) with **"Anyone with the link can view"**.
 - [ ] Open **all 4 links** in an incognito window to verify they load without signing in.

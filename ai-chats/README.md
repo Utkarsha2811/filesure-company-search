@@ -1,27 +1,31 @@
 # AI Conversation Evidence (`ai-chats/`)
 
-## Current Status
-**Manual export still required.** No genuine unedited AI conversation Markdown (`.md`) exports are currently saved in this folder.
+This folder stores genuine, unedited Markdown (`.md`) exports of the AI conversations used while building the **FileSure Company Search** project.
 
-I did **not** fabricate, summarize, or rewrite any conversation into this folder because FileSure explicitly requires:
-- **Unedited** Markdown exports (`.md`, not PDF or screenshots) of every real AI conversation used for this project.
-- Your **own full prompts/messages** visible alongside the AI responses.
-- Public share links pasted into the submission form (up to 10) where the tool supports them.
-- *"Don't ask the AI to write out the chat for you: that is a rewrite, not the chat."*
+## Index of Exported Conversations
 
-## What You Need to Add Before Submitting
-1. Export your **actual** full conversation(s) from this Antigravity session (and any other AI tool you used, such as ChatGPT, Claude, or Cursor) as unedited **`.md`** files.
-2. Save each exported `.md` file directly inside `ai-chats/` using clear descriptive names, for example:
-   - `ai-chats/01-antigravity-main-development.md`
-   - `ai-chats/02-claude-or-chatgpt-review.md` *(only if you used another tool)*
-3. Open every `.md` file and check:
-   - It shows **all of your own messages in full** (not just assistant answers).
-   - It does **not** accidentally include private magic links, passwords, API keys, or personal secrets.
-4. Commit and push the added `.md` files to `main`:
+| File | Platform / Tool | Time Span (IST) | Messages | Share Link | Topics Covered |
+|---|---|---|---|---|---|
+| [`01-antigravity-main-development.md`](./01-antigravity-main-development.md) | Google Antigravity (Gemini desktop editor agent) | 28 Dec 2026 20:30 – 29 Dec 2026 18:15 | 11 User, 24 Assistant (35 total) | Not supported by local Antigravity desktop sessions | Brief analysis, CSV inspection, architecture choice, hybrid search & ranking engine, `Udayan Healthcare Limited` ranking fix, desktop & mobile UI QA fixes, GitHub & Vercel deployment, no-results `"x"` suggestion relevance fix (`437027b`), final docs & submission prep |
+
+### Notes on Integrity & Completeness
+- `01-antigravity-main-development.md` was extracted **directly and verbatim** from Antigravity's local conversation transcript (`transcript_full.jsonl`). No user prompts or assistant responses were rewritten, shortened, or fabricated.
+- Internal harness system prompts, raw tool-call JSON payloads, and transient background-agent protocol messages are omitted so the file stays readable and free of internal metadata.
+- The CSV file attached alongside User Message 4 is preserved in full at [`../public/data/companies.csv`](../public/data/companies.csv) (600 records, 61,117 bytes).
+- A secret scan confirmed **0** tokens, API keys, or private credentials appear in the exported Markdown file.
+
+---
+
+## Adding Conversations From Other AI Tools (Manual Step if Used)
+If you also discussed this assignment in **ChatGPT**, **Claude.ai**, **Cursor**, or another tool outside this Antigravity session:
+1. Export each full conversation as an unedited **`.md`** file (showing all of your own messages in full, not just AI answers).
+2. Save them into this folder using clear names (e.g., `02-chatgpt-review.md`, `03-claude-brainstorm.md`).
+3. Verify no private magic links, passwords, or API keys appear inside them.
+4. Commit and push to `main`:
    ```bash
    git add ai-chats/*.md
-   git commit -m "docs: add unedited AI chat exports"
+   git commit -m "docs: add additional AI chat exports"
    git push origin main
    ```
-   *(Because these are documentation files only, the live Vercel app does not need to be redeployed.)*
-5. Copy any public share links (if supported by the AI tool you used) into the **Your AI chats** field on `https://careers.filesure.in/project/send`.
+5. Paste the real public **Share** links (up to 10) from those web platforms into the **Your AI chats** field on `https://careers.filesure.in/project/send`.
+   *(Do not invent share links for local desktop sessions that do not provide one.)*
